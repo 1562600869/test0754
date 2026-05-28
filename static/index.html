@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>宠物美容店管理系统</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🐾 宠物美容店管理系统</h1>
+        </header>
+        
+        <nav class="tabs">
+            <button class="tab-btn active" data-tab="today">今日预约</button>
+            <button class="tab-btn" data-tab="appointments">预约管理</button>
+            <button class="tab-btn" data-tab="customers">客户档案</button>
+            <button class="tab-btn" data-tab="services">服务记录</button>
+            <button class="tab-btn" data-tab="history">消费查询</button>
+        </nav>
+
+        <main>
+            <section id="today" class="tab-content active">
+                <div class="section-header">
+                    <h2>今日预约</h2>
+                    <span id="today-date"></span>
+                </div>
+                <div id="today-list" class="card-list"></div>
+            </section>
+
+            <section id="appointments" class="tab-content">
+                <div class="section-header">
+                    <h2>预约管理</h2>
+                    <button class="btn-primary" onclick="openAppointmentModal()">+ 新增预约</button>
+                </div>
+                <div id="appointments-list" class="card-list"></div>
+            </section>
+
+            <section id="customers" class="tab-content">
+                <div class="section-header">
+                    <h2>客户档案</h2>
+                    <div>
+                        <button class="btn-primary" onclick="openCustomerModal()">+ 新增客户</button>
+                        <button class="btn-secondary" onclick="openPetModal()">+ 新增宠物</button>
+                    </div>
+                </div>
+                <div id="customers-list" class="card-list"></div>
+            </section>
+
+            <section id="services" class="tab-content">
+                <div class="section-header">
+                    <h2>服务记录</h2>
+                </div>
+                <div id="services-list" class="card-list"></div>
+            </section>
+
+            <section id="history" class="tab-content">
+                <div class="section-header">
+                    <h2>消费查询</h2>
+                    <div class="search-box">
+                        <select id="history-customer-select" onchange="loadCustomerHistory()">
+                            <option value="">选择客户</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="history-summary" class="summary-box"></div>
+                <div id="history-list" class="card-list"></div>
+            </section>
+        </main>
+    </div>
+
+    <div id="customer-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="customer-modal-title">新增客户</h3>
+                <span class="close" onclick="closeModal('customer-modal')">&times;</span>
+            </div>
+            <form id="customer-form" onsubmit="saveCustomer(event)">
+                <input type="hidden" id="customer-id">
+                <div class="form-group">
+                    <label>主人姓名 *</label>
+                    <input type="text" id="customer-name" required>
+                </div>
+                <div class="form-group">
+                    <label>手机号码 *</label>
+                    <input type="tel" id="customer-phone" required>
+                </div>
+                <button type="submit" class="btn-primary">保存</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="pet-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="pet-modal-title">新增宠物</h3>
+                <span class="close" onclick="closeModal('pet-modal')">&times;</span>
+            </div>
+            <form id="pet-form" onsubmit="savePet(event)">
+                <input type="hidden" id="pet-id">
+                <div class="form-group">
+                    <label>所属客户 *</label>
+                    <select id="pet-customer" required></select>
+                </div>
+                <div class="form-group">
+                    <label>宠物名 *</label>
+                    <input type="text" id="pet-name" required>
+                </div>
+                <div class="form-group">
+                    <label>宠物类型 *</label>
+                    <select id="pet-type" required>
+                        <option value="狗">狗</option>
+                        <option value="猫">猫</option>
+                        <option value="其他">其他</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>品种</label>
+                    <input type="text" id="pet-breed" placeholder="可选">
+                </div>
+                <button type="submit" class="btn-primary">保存</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="appointment-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="appointment-modal-title">新增预约</h3>
+                <span class="close" onclick="closeModal('appointment-modal')">&times;</span>
+            </div>
+            <form id="appointment-form" onsubmit="saveAppointment(event)">
+                <input type="hidden" id="appointment-id">
+                <div class="form-group">
+                    <label>宠物 *</label>
+                    <select id="appointment-pet" required></select>
+                </div>
+                <div class="form-group">
+                    <label>服务类型 *</label>
+                    <select id="appointment-service" required>
+                        <option value="洗澡">洗澡</option>
+                        <option value="美毛">美毛</option>
+                        <option value="修爪">修爪</option>
+                        <option value="全套">全套</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>预约日期时间 *</label>
+                    <input type="datetime-local" id="appointment-time" required>
+                </div>
+                <div class="form-group">
+                    <label>价格 (分) *</label>
+                    <input type="number" id="appointment-price" required min="0" placeholder="例如：10000 = 100元">
+                </div>
+                <button type="submit" class="btn-primary">保存</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="service-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>完成服务</h3>
+                <span class="close" onclick="closeModal('service-modal')">&times;</span>
+            </div>
+            <form id="service-form" onsubmit="saveService(event)">
+                <input type="hidden" id="service-appointment-id">
+                <input type="hidden" id="service-pet-id">
+                <input type="hidden" id="service-type">
+                <input type="hidden" id="service-price">
+                <div class="form-group">
+                    <label>完成时间</label>
+                    <input type="datetime-local" id="service-completed-time">
+                </div>
+                <div class="form-group">
+                    <label>员工备注</label>
+                    <textarea id="service-note" rows="4" placeholder="记录服务情况、注意事项等..."></textarea>
+                </div>
+                <button type="submit" class="btn-primary">确认完成</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
